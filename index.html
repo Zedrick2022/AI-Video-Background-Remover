@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+        content="width=device-width,initial-scale=1.0">
+
+  <title>AI Video Background Studio</title>
+
+  <link rel="stylesheet" href="style.css">
+
+  <script type="module"
+    src="https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@latest">
+  </script>
+</head>
+
+<body>
+
+<div class="app">
+
+  <header class="header">
+    <div>
+      <h1>AI Video Background Studio</h1>
+
+      <p>
+        Remove backgrounds, replace scenes,
+        edit your subject and export the result.
+      </p>
+    </div>
+
+    <div class="header-actions">
+      <button id="undoBtn">↶ Undo</button>
+      <button id="redoBtn">↷ Redo</button>
+    </div>
+  </header>
+
+  <section class="upload-panel">
+
+    <label class="upload-box">
+
+      <input
+        id="videoUpload"
+        type="file"
+        accept="video/*"
+      >
+
+      <strong>🎬 Upload Video</strong>
+
+      <span>
+        MP4, WebM, MOV or browser-supported video
+      </span>
+
+    </label>
+
+    <div id="fileInfo">
+      No video selected
+    </div>
+
+  </section>
+
+  <main class="editor">
+
+    <aside class="toolbar">
+
+      <button class="tool active"
+              data-panel="backgroundPanel">
+        ✨
+        <span>Background</span>
+      </button>
+
+      <button class="tool"
+              data-panel="maskPanel">
+        🖌
+        <span>Mask</span>
+      </button>
+
+      <button class="tool"
+              data-panel="adjustPanel">
+        🎨
+        <span>Adjust</span>
+      </button>
+
+      <button class="tool"
+              data-panel="transformPanel">
+        ↗
+        <span>Transform</span>
+      </button>
+
+      <button class="tool"
+              data-panel="textPanel">
+        T
+        <span>Text</span>
+      </button>
+
+      <button class="tool"
+              data-panel="overlayPanel">
+        ⭐
+        <span>Overlay</span>
+      </button>
+
+      <button class="tool"
+              data-panel="exportPanel">
+        ⬇
+        <span>Export</span>
+      </button>
+
+    </aside>
+
+    <section class="preview-section">
+
+      <div class="preview-top">
+
+        <button id="beforeAfterBtn">
+          Before / After
+        </button>
+
+        <span id="status">
+          Upload a video to begin
+        </span>
+
+      </div>
+
+      <div class="canvas-wrapper">
+
+        <canvas
+          id="outputCanvas"
+          width="1280"
+          height="720">
+        </canvas>
+
+        <div id="loading" class="loading hidden">
+
+          <div class="spinner"></div>
+
+          <strong>
+            Loading AI segmentation...
+          </strong>
+
+        </div>
+
+      </div>
+
+      <div class="playback">
+
+        <button id="playBtn">
+          ▶
+        </button>
+
+        <span id="currentTime">
+          00:00
+        </span>
+
+        <input
+          id="seekBar"
+          type="range"
+          min="0"
+          max="100"
+          value="0"
+        >
+
+        <span id="duration">
+          00:00
+        </span>
+
+        <button id="muteBtn">
+          🔊
+        </button>
+
+      </div>
+
+      <div class="timeline">
+
+        <h3>Timeline Trim</h3>
+
+        <div class="trim-grid">
+
+          <label>
+            Start
+            <input
+              id="trimStart"
+              type="number"
+              value="0"
+              min="0"
+              step="0.1"
+            >
+          </label>
+
+          <label>
+            End
+            <input
+              id="trimEnd"
+              type="number"
+              value="0"
+              min="0"
+              step="0.1"
+            >
+          </label>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <aside class="settings">
+
+      <section
+        id="backgroundPanel"
+        class="settings-panel active">
+
+        <h2>Background</h2>
+
+        <button
+          id="removeBackgroundBtn"
+          class="primary">
+          ✨ AI Remove Background
+        </button>
+
+        <label>
+          Background Mode
+
+          <select id="backgroundMode">
+
+            <option value="transparent">
+              Transparent
+            </option>
+
+            <option value="color">
+              Colour
+            </option>
+
+            <option value="image">
+              Image
+            </option>
+
+            <option value="video">
+              Video
+            </option>
+
+            <option value="blur">
+              Blur Original
+            </option>
+
+          </select>
+
+        </label>
+
+        <label>
+          Background Colour
+
+          <input
+            id="backgroundColor"
+            type="color"
+            value="#111827"
+          >
+
+        </label>
+
+        <label class="file-button">
+
+          🖼 Upload Background Image
+
+          <input
+            id="backgroundImageUpload"
+            type="file"
+            accept="image/*"
+          >
+
+        </label>
+
+        <label class="file-button">
+
+          🎥 Upload Background Video
+
+          <input
+            id="backgroundVideoUpload"
+            type="file"
+            accept="video/*"
+          >
+
+        </label>
+
+        <label>
+          Background Blur
+
+          <input
+            id="backgroundBlur"
+            type="range"
+            min="0"
+            max="40"
+            value="15"
+          >
+
+        </label>
+
+      </section>
+
+      <section
+        id="maskPanel"
+        class="settings-panel">
+
+        <h2>Mask Refinement</h2>
+
+        <label>
+          Edge Feather
+
+          <input
+            id="feather"
+            type="range"
+            min="0"
+            max="25"
+            value="4"
+          >
+
+        </label>
+
+        <label>
+          Hair Refinement
+
+          <input
+            id="hairRefinement"
+            type="range"
+            min="0"
+            max="100"
+            value="55"
+          >
+
+        </label>
+
+        <label>
+          Temporal Smoothing
+
+          <input
+            id="temporalSmoothing"
+            type="range"
+            min="0"
+            max="95"
+            value="70"
+          >
+
+        </label>
+
+        <hr>
+
+        <h3>Brush</h3>
+
+        <div class="button-row">
+
+          <button
+            id="eraseBrushBtn">
+            Erase
+          </button>
+
+          <button
+            id="restoreBrushBtn">
+            Restore
+          </button>
+
+        </div>
+
+        <label>
+          Brush Size
+
+          <input
+            id="brushSize"
+            type="range"
+            min="5"
+            max="120"
+            value="35"
+          >
+
+        </label>
+
+        <button id="clearManualMask">
+          Clear Manual Edits
+        </button>
+
+      </section>
+
+      <section
+        id="adjustPanel"
+        class="settings-panel">
+
+        <h2>Colour Correction</h2>
+
+        <label>
+          Brightness
+
+          <input
+            id="brightness"
+            type="range"
+            min="30"
+            max="180"
+            value="100"
+          >
+        </label>
+
+        <label>
+          Contrast
+
+          <input
+            id="contrast"
+            type="range"
+            min="30"
+            max="180"
+            value="100"
+          >
+        </label>
+
+        <label>
+          Saturation
+
+          <input
+            id="saturation"
+            type="range"
+            min="0"
+            max="200"
+            value="100"
+          >
+        </label>
+
+        <label>
+          Warmth
+
+          <input
+            id="warmth"
+            type="range"
+            min="-50"
+            max="50"
+            value="0"
+          >
+        </label>
+
+        <hr>
+
+        <h3>Subject Effects</h3>
+
+        <label>
+          Shadow
+
+          <input
+            id="shadow"
+            type="range"
+            min="0"
+            max="50"
+            value="10"
+          >
+        </label>
+
+        <label>
+          Outline / Glow
+
+          <input
+            id="glow"
+            type="range"
+            min="0"
+            max="40"
+            value="0"
+          >
+        </label>
+
+        <label>
+          Glow Colour
+
+          <input
+            id="glowColor"
+            type="color"
+            value="#55ccff"
+          >
+        </label>
+
+      </section>
+
+      <section
+        id="transformPanel"
+        class="settings-panel">
+
+        <h2>Transform</h2>
+
+        <label>
+          Aspect Ratio
+
+          <select id="aspectRatio">
+
+            <option value="original">
+              Original
+            </option>
+
+            <option value="16:9">
+              YouTube 16:9
+            </option>
+
+            <option value="9:16">
+              TikTok / Reels 9:16
+            </option>
+
+            <option value="1:1">
+              Instagram 1:1
+            </option>
+
+            <option value="4:5">
+              Instagram 4:5
+            </option>
+
+          </select>
+
+        </label>
+
+        <label>
+          Scale
+
+          <input
+            id="scale"
+            type="range"
+            min="20"
+            max="200"
+            value="100"
+          >
+        </label>
+
+        <label>
+          X Position
+
+          <input
+            id="positionX"
+            type="range"
+            min="-500"
+            max="500"
+            value="0"
+          >
+        </label>
+
+        <label>
+          Y Position
+
+          <input
+            id="positionY"
+            type="range"
+            min="-500"
+            max="500"
+            value="0"
+          >
+        </label>
+
+        <label>
+          Rotation
+
+          <input
+            id="rotation"
+            type="range"
+            min="-180"
+            max="180"
+            value="0"
+          >
+        </label>
+
+        <div class="button-row">
+
+          <button id="flipHorizontal">
+            ↔ Flip H
+          </button>
+
+          <button id="flipVertical">
+            ↕ Flip V
+          </button>
+
+        </div>
+
+      </section>
+
+      <section
+        id="textPanel"
+        class="settings-panel">
+
+        <h2>Text Overlay</h2>
+
+        <input
+          id="textInput"
+          type="text"
+          placeholder="Enter text..."
+        >
+
+        <label>
+          Text Size
+
+          <input
+            id="textSize"
+            type="range"
+            min="15"
+            max="150"
+            value="48"
+          >
+        </label>
+
+        <label>
+          Text Colour
+
+          <input
+            id="textColor"
+            type="color"
+            value="#ffffff"
+          >
+        </label>
+
+        <label>
+          X
+
+          <input
+            id="textX"
+            type="range"
+            min="0"
+            max="100"
+            value="50"
+          >
+        </label>
+
+        <label>
+          Y
+
+          <input
+            id="textY"
+            type="range"
+            min="0"
+            max="100"
+            value="15"
+          >
+        </label>
+
+      </section>
+
+      <section
+        id="overlayPanel"
+        class="settings-panel">
+
+        <h2>Sticker / Logo</h2>
+
+        <label class="file-button">
+
+          ⭐ Upload Logo / Sticker
+
+          <input
+            id="overlayUpload"
+            type="file"
+            accept="image/*"
+          >
+
+        </label>
+
+        <label>
+          Size
+
+          <input
+            id="overlaySize"
+            type="range"
+            min="5"
+            max="80"
+            value="20"
+          >
+        </label>
+
+        <label>
+          X
+
+          <input
+            id="overlayX"
+            type="range"
+            min="0"
+            max="100"
+            value="85"
+          >
+        </label>
+
+        <label>
+          Y
+
+          <input
+            id="overlayY"
+            type="range"
+            min="0"
+            max="100"
+            value="85"
+          >
+        </label>
+
+      </section>
+
+      <section
+        id="exportPanel"
+        class="settings-panel">
+
+        <h2>Export</h2>
+
+        <label>
+          Format
+
+          <select id="exportFormat">
+
+            <option value="auto">
+              MP4 if supported / WebM fallback
+            </option>
+
+            <option value="webm">
+              WebM
+            </option>
+
+            <option value="mp4">
+              MP4
+            </option>
+
+          </select>
+
+        </label>
+
+        <label>
+          FPS
+
+          <select id="exportFPS">
+
+            <option>24</option>
+            <option selected>30</option>
+            <option>60</option>
+
+          </select>
+        </label>
+
+        <label>
+          Quality
+
+          <select id="exportQuality">
+
+            <option value="4000000">
+              Standard
+            </option>
+
+            <option
+              value="8000000"
+              selected>
+              High
+            </option>
+
+            <option value="16000000">
+              Ultra
+            </option>
+
+          </select>
+        </label>
+
+        <button
+          id="exportBtn"
+          class="download">
+          ⬇ Export & Download
+        </button>
+
+        <div id="exportProgress"></div>
+
+      </section>
+
+    </aside>
+
+  </main>
+
+</div>
+
+<video
+  id="sourceVideo"
+  playsinline
+  crossorigin="anonymous">
+</video>
+
+<video
+  id="backgroundVideo"
+  muted
+  loop
+  playsinline>
+</video>
+
+<img
+  id="backgroundImage"
+  alt=""
+>
+
+<img
+  id="overlayImage"
+  alt=""
+>
+
+<script
+  type="module"
+  src="script.js">
+</script>
+
+</body>
+</html>
+
