@@ -1,0 +1,407 @@
+* {
+    box-sizing: border-box;
+}
+
+:root {
+    --bg: #070b14;
+    --panel: #101727;
+    --panel2: #151e31;
+    --border: #26334f;
+    --text: #f7f9ff;
+    --muted: #8998b6;
+    --accent: #6c63ff;
+    --cyan: #28c9ff;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: Inter, Arial, Helvetica, sans-serif;
+    background: radial-gradient(circle at top left, #172753, #070b14 45%);
+    color: var(--text);
+}
+
+button,
+input,
+select {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+.app {
+    max-width: 1800px;
+    margin: auto;
+    padding: 22px;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.header h1 {
+    margin: 0;
+    font-size: clamp(28px, 4vw, 46px);
+    background: linear-gradient(90deg, #35d7ff, #8d61ff);
+    -webkit-background-clip: text;
+    color: transparent;
+}
+
+.header p {
+    color: var(--muted);
+}
+
+.header-actions {
+    display: flex;
+    gap: 8px;
+}
+
+button {
+    border: 1px solid var(--border);
+    background: #172137;
+    color: white;
+    padding: 11px 15px;
+    border-radius: 10px;
+    transition: .2s;
+}
+
+button:hover {
+    background: #233252;
+    transform: translateY(-1px);
+}
+
+.primary {
+    width: 100%;
+    background: linear-gradient(90deg, #236dff, #854eff);
+    border: 0;
+    font-weight: 700;
+}
+
+.download {
+    width: 100%;
+    background: linear-gradient(90deg, #00a86b, #00cf91);
+    border: 0;
+    font-weight: 800;
+    padding: 15px;
+}
+
+.upload-panel {
+    background: rgba(16, 23, 39, .94);
+    border: 1px solid var(--border);
+    padding: 18px;
+    border-radius: 18px;
+    margin-bottom: 18px;
+}
+
+.upload-box {
+    border: 2px dashed #40547c;
+    border-radius: 15px;
+    min-height: 100px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+}
+
+.upload-box:hover {
+    border-color: var(--cyan);
+    background: #15213a;
+}
+
+.upload-box input {
+    display: none;
+}
+
+.upload-box span,
+#fileInfo {
+    color: var(--muted);
+}
+
+#fileInfo {
+    margin-top: 10px;
+}
+
+.editor {
+    display: grid;
+    grid-template-columns: 90px minmax(0, 1fr) 340px;
+    gap: 15px;
+}
+
+.toolbar {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 8px;
+}
+
+.tool {
+    width: 100%;
+    min-height: 68px;
+    margin-bottom: 7px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    font-size: 18px;
+}
+
+.tool span {
+    font-size: 10px;
+}
+
+.tool.active {
+    border-color: #716bff;
+    background: #29265d;
+}
+
+.preview-section {
+    min-width: 0;
+}
+
+.preview-top {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+}
+
+#status {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.canvas-wrapper {
+    position: relative;
+    min-height: 500px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    border-radius: 18px;
+    border: 1px solid var(--border);
+    background-color: #151515;
+    background-image:
+        linear-gradient(45deg, #242424 25%, transparent 25%),
+        linear-gradient(-45deg, #242424 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #242424 75%),
+        linear-gradient(-45deg, transparent 75%, #242424 75%);
+    background-size: 28px 28px;
+    background-position: 0 0, 0 14px, 14px -14px, -14px 0;
+}
+
+canvas {
+    display: block;
+    max-width: 100%;
+    max-height: 75vh;
+}
+
+.playback {
+    display: grid;
+    grid-template-columns: auto auto 1fr auto auto;
+    gap: 10px;
+    align-items: center;
+    margin-top: 12px;
+    padding: 12px;
+    background: var(--panel);
+    border-radius: 14px;
+    border: 1px solid var(--border);
+}
+
+.playback input {
+    width: 100%;
+}
+
+.timeline {
+    margin-top: 12px;
+    padding: 15px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+}
+
+.timeline h3 {
+    margin-top: 0;
+}
+
+.trim-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.settings {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px;
+    max-height: 820px;
+    overflow-y: auto;
+}
+
+.settings-panel {
+    display: none;
+}
+
+.settings-panel.active {
+    display: block;
+}
+
+.settings-panel h2 {
+    margin-top: 0;
+}
+
+.settings label {
+    display: block;
+    margin: 18px 0;
+    color: #c9d3e8;
+    font-size: 13px;
+}
+
+.settings input[type="range"],
+.settings input[type="text"],
+.settings input[type="number"],
+.settings select {
+    width: 100%;
+    margin-top: 8px;
+}
+
+.settings input[type="text"],
+.settings input[type="number"],
+.settings select {
+    background: #0d1423;
+    color: white;
+    border: 1px solid var(--border);
+    padding: 11px;
+    border-radius: 9px;
+}
+
+.settings input[type="color"] {
+    width: 100%;
+    height: 42px;
+    margin-top: 7px;
+    border: 0;
+}
+
+.file-button {
+    padding: 12px;
+    border: 1px dashed #40547c;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.file-button input {
+    display: none;
+}
+
+.button-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+hr {
+    border: 0;
+    border-top: 1px solid var(--border);
+    margin: 25px 0;
+}
+
+.loading {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 15px;
+    background: rgba(0, 0, 0, .72);
+    backdrop-filter: blur(8px);
+    z-index: 20;
+}
+
+.loading.hidden {
+    display: none;
+}
+
+.spinner {
+    width: 42px;
+    height: 42px;
+    border: 4px solid #293957;
+    border-top-color: var(--cyan);
+    border-radius: 50%;
+    animation: spin .8s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+#sourceVideo,
+#backgroundVideo,
+#backgroundImage,
+#overlayImage {
+    display: none;
+}
+
+@media (max-width: 1050px) {
+    .editor {
+        grid-template-columns: 70px 1fr;
+    }
+
+    .settings {
+        grid-column: 1 / -1;
+        max-height: none;
+    }
+}
+
+@media (max-width: 650px) {
+    .app {
+        padding: 10px;
+    }
+
+    .header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .editor {
+        display: block;
+    }
+
+    .toolbar {
+        display: flex;
+        overflow-x: auto;
+        margin-bottom: 10px;
+    }
+
+    .tool {
+        min-width: 75px;
+    }
+
+    .canvas-wrapper {
+        min-height: 300px;
+    }
+
+    .playback {
+        grid-template-columns: auto 1fr auto;
+    }
+
+    #currentTime,
+    #duration {
+        display: none;
+    }
+
+    .settings {
+        margin-top: 12px;
+    }
+      }
+  
